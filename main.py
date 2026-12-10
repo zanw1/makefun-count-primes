@@ -3,7 +3,8 @@
 # P byte0 plane + P byte1 plane + mod-30 mask/block + LOCAL32 rows
 # (166667 each + 8192; mask[0]=255 sentinel, row 255 = pi(r)).
 # pi(30q) high byte f(q) is piecewise constant, thresholds below.
-# round18 routeW = routeV with 2-plane P table (678KB vs 900KB).
+# round19 routeS: routeW table/query, but _json encoder output and
+# LT tuple rows (reverts the two platform-suspect W deltas), slim.
 import os
 
 def sp(ns, t):
@@ -49,7 +50,7 @@ def dn(ns, t):
     P = memoryview(lanes).cast("I")
     mask = raw[333334:500001]
     local = raw[500001:508193]
-    LT = [local[i:i + 32] for i in range(0, 8192, 32)]
+    LT = [tuple(local[i:i + 32]) for i in range(0, 8192, 32)]
     return [P[q := n // 30] + LT[mask[q]][n % 30] for n in ns]
 
 g = os.environ.get
@@ -70,13 +71,16 @@ t = __file__.rsplit("/", 1)
 table = (t[0] + "/" if len(t) > 1 else "") + "data.txt"
 k = len(ns)
 if k < 1024:
-    out = b"%d\n" * k % tuple(sp(ns, table))
+    out = ("\n".join(map(str, sp(ns, table))) + "\n").encode()
 elif len(set(ns[:256])) < 64:
     uniq = list(dict.fromkeys(ns))
     vals = sp(uniq, table) if len(uniq) < 1024 else dn(uniq, table)
     cache = dict(zip(uniq, map(str, vals)))
     out = ("\n".join(map(cache.__getitem__, ns)) + "\n").encode()
 else:
+    from _json import make_encoder, encode_basestring_ascii
+    ENC = make_encoder(None, str, encode_basestring_ascii, None,
+                       ": ", "\n", False, False, False)
     if k >= 20000 and max(ns[:256]) <= 200000 and 2 <= (mx := max(ns)) <= 200000:
         from itertools import accumulate
         half = (mx + 1) // 2
@@ -93,9 +97,9 @@ else:
         full[2] = 1
         pi_list = list(accumulate(full, initial=0))
         ans = list(map(pi_list.__getitem__, ns))
-        out = b"%d\n" * k % tuple(ans)
     else:
-        out = b"%d\n" * k % tuple(dn(ns, table))
+        ans = dn(ns, table)
+    out = (ENC(ans, 0)[0][1:-1] + "\n").encode()
 fd = os.open(g("MAKEFUN_OUTPUT_DIR", "/output") + "/" + name[:-3] + ".out",
              os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
 os.write(fd, out)

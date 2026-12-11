@@ -55,7 +55,7 @@ else:
         from binascii import a2b_base64 as A
         fd = os.open(t, 0)
         E = memoryview(A(os.pread(fd, 266672, 677592))).cast("H").tolist()
-        STR = os.pread(fd, 46854, 944264).decode().split("\n")
+        STR = os.pread(fd, 46854, 944264).decode().split(" ")
         out = ("\n".join(map(STR.__getitem__, map(E.__getitem__, ns))) + "\n").encode()
     elif 2 <= mx <= 200000 and mx <= 2*k:
         from itertools import accumulate
@@ -66,7 +66,7 @@ else:
             i += 1
         ans = list(map(list(accumulate(s, initial=0)).__getitem__, ns))
         if mx <= 100000:
-            STR = os.pread(os.open(t, 0), 46854, 944264).decode().split("\n")
+            STR = os.pread(os.open(t, 0), 46854, 944264).decode().split(" ")
             out = ("\n".join(map(STR.__getitem__, ans)) + "\n").encode()
         else:
             out = b"%d\n" * k % tuple(ans)

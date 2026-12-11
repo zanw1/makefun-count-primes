@@ -1,5 +1,5 @@
-# primes under N, N<=5e6. routeN22 = L22 + EXP100k direct lookup
-# (50k<mx<=100k) + STR-join output when mx<=100000. No hybrid.
+# primes under N, N<=5e6. routeD23 = A23 + sieve gate mx<=2k
+# + STR text blob appended to data.txt at 944264.
 import os
 def sp(ns, t):
     from binascii import a2b_base64 as A
@@ -11,10 +11,10 @@ def sp(ns, t):
     for n in ns:
         if n < 30:
             a.append(S[n]); continue
-        q, r = divmod(n, 30); v = []
-        for o in (q, 166667+q, 333334+q):
-            v.append(A(d[o//3*4:o//3*4+4])[o % 3] if d
-                     else A(os.pread(fd, 4, o//3*4))[o % 3])
+        q, r = divmod(n, 30)
+        v = [A(d[o//3*4:o//3*4+4])[o % 3] if d
+             else A(os.pread(fd, 4, o//3*4))[o % 3]
+             for o in (q, 166667+q, 333334+q)]
         f = (q>27388)+(q>58084)+(q>89981)+(q>122704)+(q>156016)
         a.append(v[0] + (v[1]<<8) + (f<<16) + (v[2] & L[r]).bit_count())
     return a
@@ -25,8 +25,8 @@ def dn(ns, t):
     lanes[0::4] = raw[:166667]; lanes[1::4] = raw[166667:333334]
     lanes[2::4] = (b"\x00"*27389 + b"\x01"*30696 + b"\x02"*31897
                    + b"\x03"*32723 + b"\x04"*33312 + b"\x05"*10650)
-    P = memoryview(lanes).cast("I"); mask = raw[333334:500001]; local = raw[500001:]
-    LT = tuple(tuple(local[i:i+32]) for i in range(0, 8192, 32))
+    P = memoryview(lanes).cast("I"); mask = raw[333334:500001]
+    LT = [tuple(raw[i:i+32]) for i in range(500001, 508193, 32)]
     return [P[q := n//30] + LT[mask[q]][n % 30] for n in ns]
 g = os.environ.get
 d = g("MAKEFUN_INPUT_DIR", "/input"); name = os.listdir(d)[0]
@@ -53,10 +53,11 @@ else:
     mx = max(ns) if k >= 20000 and max(ns[:256]) <= 200000 else 0
     if 50000 < mx <= 100000:
         from binascii import a2b_base64 as A
-        E = memoryview(A(os.pread(os.open(t, 0), 266672, 677592))).cast("H").tolist()
-        STR = list(map(str, range(9593)))
+        fd = os.open(t, 0)
+        E = memoryview(A(os.pread(fd, 266672, 677592))).cast("H").tolist()
+        STR = os.pread(fd, 46854, 944264).decode().split("\n")
         out = ("\n".join(map(STR.__getitem__, map(E.__getitem__, ns))) + "\n").encode()
-    elif 2 <= mx <= 200000:
+    elif 2 <= mx <= 200000 and mx <= 2*k:
         from itertools import accumulate
         s = bytearray(b"\x01") * (mx+1); s[0] = s[1] = 0; i = 2
         while i*i <= mx:
@@ -65,7 +66,7 @@ else:
             i += 1
         ans = list(map(list(accumulate(s, initial=0)).__getitem__, ns))
         if mx <= 100000:
-            STR = list(map(str, range(9593)))
+            STR = os.pread(os.open(t, 0), 46854, 944264).decode().split("\n")
             out = ("\n".join(map(STR.__getitem__, ans)) + "\n").encode()
         else:
             out = b"%d\n" * k % tuple(ans)

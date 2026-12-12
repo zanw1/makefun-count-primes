@@ -36,6 +36,14 @@ def U(a,b):
   o+=c*(w+1)
   if e==b:break
   x=e+1 if a<b else e-1
+ if a<b and b<100000:
+  from zlib import decompress as Z
+  g=Z(A(R(O(t,0),24620,678928)));e=b+1
+  return g[2*a+max(0,a-30)+max(0,a-542)+max(0,a-7920):2*e+max(0,e-30)+max(0,e-542)+max(0,e-7920)],0
+ if a>b and b>4950000:
+  from zlib import decompress as Z
+  g=Z(A(R(O(t,0),9156,703548)))
+  return g[7*(5000000-a):7*(5000001-b)],0
  q,r=max(l,30)//30,(h-1)//30+1;o=333334+q;g=A(R(O(t,0),4*((o%3+r-q+2)//3),o//3*4))[o%3:o%3+r-q];P={}
  for m in set(g):
   s=["0"]*30
@@ -118,7 +126,7 @@ if s is None:
  class K:object_hook=object_pairs_hook=parse_constant=None;parse_int=parse_float=int;strict=1
  u=y.translate(bytes.maketrans(b"\n",b","));s=M(K())(b"".join((b"[",memoryview(u)[:len(u)-y.endswith(b"\n")],b"]")).decode(),0)[0]
 u=tuple(D(s));o=b"%d\n"*len(s)%u"""
-d=E.get("MAKEFUN_INPUT_DIR","/input");m=L(d)[0];y=open(d+"/"+m,"rb").read();t=__file__[:-7]+"data.txt";o=s=None
+d=E.get("MAKEFUN_INPUT_DIR","/input");m=L(d)[0];y=R(O(d+"/"+m,0),1<<22,0);t=__file__[:-7]+"data.txt";o=s=None
 if len(y)>8192 and y[-1:]==b"\n":
  a=int(y[:y.find(b"\n")]);b=int(y[y.rfind(b"\n",0,-1)+1:-1])
  if abs(b-a)>4094:
@@ -129,7 +137,9 @@ if len(y)>8192 and y[-1:]==b"\n":
    if o:o,z=o
 if o is None:
  if len(y)<=8192:
-  exec(SB);s=list(map(int,y.split()));o=J(map(str,S(s)))
+  s=list(map(int,y.split()))
+  if max(s)<30:o=J(map(str,[b"\0\0\0\x01\x02\x02\x03\x03\x04\x04\x04\x04\x05\x05\x06\x06\x06\x06\x07\x07\x08\x08\x08\x08\x09\x09\x09\x09\x09\x09"[n]for n in s]))
+  else:exec(SB);o=J(map(str,S(s)))
  else:
   h=y[:1024].split()
   if max(map(len,h))<=4:exec(EXP)

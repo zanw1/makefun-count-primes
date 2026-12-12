@@ -5,12 +5,10 @@ SB=r"""def S(s):
  f=O(t,0);d=R(f,677592,0)if len(s)>95 else b"";a=[]
  for n in s:
   if n<30:a.append(b"\0\0\0\x01\x02\x02\x03\x03\x04\x04\x04\x04\x05\x05\x06\x06\x06\x06\x07\x07\x08\x08\x08\x08\x09\x09\x09\x09\x09\x09"[n]);continue
-  q,r=divmod(n,30)
-  if d:
-   v0=A(d[(j:=q//3*4):j+4])[q%3];o=166667+q;v1=A(d[(j:=o//3*4):j+4])[o%3];o=333334+q;v2=A(d[(j:=o//3*4):j+4])[o%3]
-  else:
-   v0=A(R(f,4,q//3*4))[q%3];o=166667+q;v1=A(R(f,4,o//3*4))[o%3];o=333334+q;v2=A(R(f,4,o//3*4))[o%3]
-  a.append(v0+(v1<<8)+(((q>27388)+(q>58084)+(q>89981)+(q>122704)+(q>156016))<<16)+(v2&b"\0\0\x01\x01\x01\x01\x01\x01\x03\x03\x03\x03\x07\x07\x0f\x0f\x0f\x0f\x1f\x1f????\x7f\x7f\x7f\x7f\x7f\x7f"[r]).bit_count())
+  q,r=divmod(n,30);v=[]
+  for o in(q,166667+q,333334+q):
+   v.append(A(d[(j:=o//3*4):j+4])[o%3]if d else A(R(f,4,o//3*4))[o%3])
+  a.append(v[0]+(v[1]<<8)+(((q>27388)+(q>58084)+(q>89981)+(q>122704)+(q>156016))<<16)+(v[2]&b"\0\0\x01\x01\x01\x01\x01\x01\x03\x03\x03\x03\x07\x07\x0f\x0f\x0f\x0f\x1f\x1f????\x7f\x7f\x7f\x7f\x7f\x7f"[r]).bit_count())
  return a"""
 SM=r"""s=list(map(int,y.split()))
 if max(s)<30:o=J(map(str,[b"\0\0\0\x01\x02\x02\x03\x03\x04\x04\x04\x04\x05\x05\x06\x06\x06\x06\x07\x07\x08\x08\x08\x08\x09\x09\x09\x09\x09\x09"[n]for n in s]))
@@ -49,8 +47,7 @@ def U(a,b):
   g=Z(A(R(O(t,0),9156,703548))[2:-4],-15)
   return g[7*(5000000-a):7*(5000001-b)],g
  return 1
-b=int(y[y.rfind(b"\n",0,-1)+1:-1])if y[-1:]==b"\n"else int(y[y.rfind(b"\n")+1:])
-l,h=sorted((a,b));o=U(a,b)
+b=int(y[-8:].split()[-1]);l,h=sorted((a,b));o=U(a,b)
 if o==1:exec(RUNR)
 elif o:o=o[0]
 else:exec(DN)"""
@@ -72,14 +69,22 @@ if a>b:c.reverse()
 o=b"".join(c);K=c"""
 EXP=r"""from _json import make_scanner as M
 class K:object_hook=object_pairs_hook=parse_constant=None;parse_int=parse_float=int;strict=1
-u=y.translate(bytes.maketrans(b"\n",b","));s=M(K())(b"".join((b"[",memoryview(u)[:len(u)-y.endswith(b"\n")],b"]")).decode(),0)[0]
 f=O(t,0);e=memoryview(A(R(f,1336,677592)))[:1002].cast("H");l=e[500]
 T=R(f,845,992264).decode().split(" ")
 if l>=len(T):T+=list(map(str,range(len(T),l+1)))
 h=list(map(T.__getitem__,e));z=[None]*1001;z[::2]=h;z[1::2]=h[:500];z[2]="0"
 def Q(z,s):return[z[n]for n in s]
-try:o=J(Q(z,s))
-except IndexError:exec(DN)"""
+try:
+ g=[];i=0;L=len(y)
+ while i<L:
+  j=min(L,i+32768)
+  if j<L:j=y.rfind(b"\n",i,j)+1
+  u=y[i:j].translate(bytes.maketrans(b"\n",b","))
+  s=M(K())(b"".join((b"[",memoryview(u)[:len(u)-u.endswith(b",")],b"]")).decode(),0)[0]
+  g.append(J(Q(z,s)));i=j
+ o=b"".join(g)
+except IndexError:
+ s=None;exec(RUNV if c-a in(1,-1)else DN)"""
 POOL=r"""exec(SB)
 def F():
  Y=bytearray
@@ -88,6 +93,7 @@ def F():
  if len(ks)>200 or any(len(t)!=7 for t in ks):return
  an=[str(v).encode()for v in S(list(map(int,ks)))]
  if any(len(a)!=6 for a in an):return
+ hi=bytes.maketrans(b"0123456789",bytes(range(0,160,16)));lo=bytes.maketrans(b"0123456789",bytes(range(10)))
  for(i1,i2),(j1,j2)in((2,3),(5,6)),((3,4),(5,6)),((1,2),(4,6)),((0,1),(3,6)):
   A1=[((t[i1]-48)<<4)|(t[i2]-48)for t in ks];B1=[((t[j1]-48)<<4)|(t[j2]-48)for t in ks]
   if len(set(zip(A1,B1)))!=len(ks):continue
@@ -100,25 +106,22 @@ def F():
     if not cd&us:sa[a]=s;us|=cd;break
    else:break
   else:
-   di=[sa[a]^b for a,b in zip(A1,B1)]
-   hi=Y(256);lo=Y(256)
-   for d in range(10):hi[48+d]=d<<4;lo[48+d]=d
-   hi=bytes(hi);lo=bytes(lo)
-   ac=(int.from_bytes(y[i1::8].translate(hi),"little")|int.from_bytes(y[i2::8].translate(lo),"little")).to_bytes(k,"little")
-   bc=(int.from_bytes(y[j1::8].translate(hi),"little")|int.from_bytes(y[j2::8].translate(lo),"little")).to_bytes(k,"little")
+   di=[sa[a]^b for a,b in zip(A1,B1)];cs=[]
+   for p,q in(i1,i2),(j1,j2):
+    cs.append((int.from_bytes(y[p::8].translate(hi),"little")|int.from_bytes(y[q::8].translate(lo),"little")).to_bytes(k,"little"))
    sb=Y(256)
    for a,s in sa.items():sb[a]=s
-   ic=(int.from_bytes(ac.translate(bytes(sb)),"little")^int.from_bytes(bc,"little")).to_bytes(k,"little")
+   ic=(int.from_bytes(cs[0].translate(bytes(sb)),"little")^int.from_bytes(cs[1],"little")).to_bytes(k,"little")
+   ou=Y(7*k)
    for p in range(7):
     tb=Y(b"\xff"*256)
     for t,d in zip(ks,di):tb[d]=t[p]
     if ic.translate(bytes(tb))!=y[p::8]:return
+    if p<6:
+     tb=Y(256)
+     for a,d in zip(an,di):tb[d]=a[p]
+     ou[p::7]=ic.translate(bytes(tb))
    if y[7::8]!=b"\n"*k:return
-   ou=Y(7*k)
-   for p in range(6):
-    tb=Y(256)
-    for a,d in zip(an,di):tb[d]=a[p]
-    ou[p::7]=ic.translate(bytes(tb))
    ou[6::7]=b"\n"*k
    return bytes(ou)
 o=F()
@@ -129,16 +132,44 @@ u=y.translate(bytes.maketrans(b"\n",b","));s=M(K())(b"".join((b"[",memoryview(u)
 u=list(set(s))
 if len(u)<1024:c=dict(zip(u,map(str,S(u))));q=list(map(c.__getitem__,s));o=J(q)
 else:exec(DN)"""
-DN=r"""def D(s):
- r=A(R(O(t,0),677592,0));l=bytearray(666668);l[0::4]=r[:166667];l[1::4]=r[166667:333334]
- l[2::4]=b"\0"*27389+b"\1"*30696+b"\2"*31897+b"\3"*32723+b"\4"*33312+b"\5"*10650
- P=memoryview(l).cast("I");w=r[333334:500001];T=[tuple(r[500001+i:508193:32])for i in range(30)]
- return[P[q:=n//30]+T[n%30][w[q]]for n in s]
-if s is None:
+DN=r"""r=A(R(O(t,0),677592,0));l=bytearray(666668);l[0::4]=r[:166667];l[1::4]=r[166667:333334]
+l[2::4]=b"\0"*27389+b"\1"*30696+b"\2"*31897+b"\3"*32723+b"\4"*33312+b"\5"*10650
+P=memoryview(l).cast("I");w=r[333334:500001];T=[tuple(r[500001+i:508193:32])for i in range(30)]
+if s is not None:
+ o=b"%d\n"*len(s)%tuple([P[q:=n//30]+T[n%30][w[q]]for n in s])
+else:
  from _json import make_scanner as M
  class K:object_hook=object_pairs_hook=parse_constant=None;parse_int=parse_float=int;strict=1
- u=y.translate(bytes.maketrans(b"\n",b","));s=M(K())(b"".join((b"[",memoryview(u)[:len(u)-y.endswith(b"\n")],b"]")).decode(),0)[0]
-u=tuple(D(s));o=b"%d\n"*len(s)%u"""
+ def G(P=P,T=T,w=w):
+  g=[];i=0;L=len(y)
+  while i<L:
+   j=min(L,i+32768)
+   if j<L:j=y.rfind(b"\n",i,j)+1
+   u=y[i:j].translate(bytes.maketrans(b"\n",b","))
+   s=M(K())(b"".join((b"[",memoryview(u)[:len(u)-u.endswith(b",")],b"]")).decode(),0)[0]
+   g.append(b"%d\n"*len(s)%tuple([P[q:=n//30]+T[n%30][w[q]]for n in s]));i=j
+  return b"".join(g)
+ o=G()"""
+DL=r"""r=A(R(O(t,0),677592,0));l=bytearray(666668);l[0::4]=r[:166667];l[1::4]=r[166667:333334]
+l[2::4]=b"\0"*27389+b"\1"*30696+b"\2"*31897+b"\3"*32723+b"\4"*33312+b"\5"*10650
+P=memoryview(l).cast("I");w=r[333334:500001];T=[tuple(r[500001+i:508193:32])for i in range(30)]
+v=bytearray(b"\1")*8193;v[0]=v[1]=0
+for i in range(2,91):
+ if v[i]:v[i*i:8193:i]=b"\0"*((8192-i*i)//i+1)
+from itertools import accumulate as C
+Z=[str(x)for x in list(C(v,initial=0))[:8193]]
+from _json import make_scanner as M
+class K:object_hook=object_pairs_hook=parse_constant=None;parse_int=parse_float=int;strict=1
+def G(Z=Z,P=P,T=T,w=w):
+ g=[];i=0;L=len(y)
+ while i<L:
+  j=min(L,i+32768)
+  if j<L:j=y.rfind(b"\n",i,j)+1
+  u=y[i:j].translate(bytes.maketrans(b"\n",b","))
+  s=M(K())(b"".join((b"[",memoryview(u)[:len(u)-u.endswith(b",")],b"]")).decode(),0)[0]
+  g.append(J([Z[n]if n<8193 else str(P[q:=n//30]+T[n%30][w[q]])for n in s]));i=j
+ return b"".join(g)
+o=G()"""
 d=E.get("MAKEFUN_INPUT_DIR","/input");m=L(d)[0];y=R(O(d+"/"+m,0),1<<22,0);t=__file__[:-7]+"data.txt";o=s=None
 if len(y)<=8192:exec(SM)
 else:
@@ -147,6 +178,8 @@ else:
  else:
   h=y[:1024].split()
   if max(map(len,h))<=4:exec(EXP)
+  elif c-a in(1,-1):exec(RUNV)
   elif len(set(h))<=64:exec(POOL)
+  elif 150000<=len(y)<300000:exec(DL)
   else:exec(DN)
 W(O(E.get("MAKEFUN_OUTPUT_DIR","/output")+"/"+m[:-3]+".out",577),o);X(0)

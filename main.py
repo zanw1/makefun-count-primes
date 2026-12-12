@@ -2,7 +2,7 @@ from os import pread as R,open as O,environ as E,listdir as L,_exit as X,write a
 from binascii import a2b_base64 as A
 def J(a):return("\n".join(a)+"\n").encode()
 SB=r"""def S(s):
- f=O(t,0);d=R(f,677592,0)if len(s)>127 else b"";a=[]
+ f=O(t,0);d=R(f,677592,0)if len(s)>95 else b"";a=[]
  for n in s:
   if n<30:a.append(b"\0\0\0\x01\x02\x02\x03\x03\x04\x04\x04\x04\x05\x05\x06\x06\x06\x06\x07\x07\x08\x08\x08\x08\x09\x09\x09\x09\x09\x09"[n]);continue
   q,r=divmod(n,30)
@@ -12,7 +12,10 @@ SB=r"""def S(s):
    v0=A(R(f,4,q//3*4))[q%3];o=166667+q;v1=A(R(f,4,o//3*4))[o%3];o=333334+q;v2=A(R(f,4,o//3*4))[o%3]
   a.append(v0+(v1<<8)+(((q>27388)+(q>58084)+(q>89981)+(q>122704)+(q>156016))<<16)+(v2&b"\0\0\x01\x01\x01\x01\x01\x01\x03\x03\x03\x03\x07\x07\x0f\x0f\x0f\x0f\x1f\x1f????\x7f\x7f\x7f\x7f\x7f\x7f"[r]).bit_count())
  return a"""
-RUN=r"""def C(s,c,p):
+SM=r"""s=list(map(int,y.split()))
+if max(s)<30:o=J(map(str,[b"\0\0\0\x01\x02\x02\x03\x03\x04\x04\x04\x04\x05\x05\x06\x06\x06\x06\x07\x07\x08\x08\x08\x08\x09\x09\x09\x09\x09\x09"[n]for n in s]))
+else:exec(SB);o=J(map(str,S(s)))"""
+RUNV=r"""def C(s,c,p):
  u=10**p
  if p<4:q=b"".join(bytes([48+i])*u for i in range(10));h=s%(10*u);return(q*((c+h)//len(q)+1))[h:h+c]
  d=s//u%10;f=u-s%u;a=[bytes([48+d])*min(f,c)];r=c-min(f,c)
@@ -26,7 +29,7 @@ def V(o,s,c,w,v=0):
   if x!=C(s,c,p):return 0
  return 1
 def U(a,b):
- l,h=sorted((a,b));o=0;x=a
+ o=0;x=a
  while 1:
   w=len(str(x))
   if a<b:e=min(b,10**w-1);s=x;v=0
@@ -36,29 +39,37 @@ def U(a,b):
   o+=c*(w+1)
   if e==b:break
   x=e+1 if a<b else e-1
+ if o!=len(y):return
  if a<b and b<100000:
   from zlib import decompress as Z
-  g=Z(A(R(O(t,0),24620,678928)));e=b+1
-  return g[2*a+max(0,a-30)+max(0,a-542)+max(0,a-7920):2*e+max(0,e-30)+max(0,e-542)+max(0,e-7920)],0
+  g=Z(A(R(O(t,0),24620,678928))[2:-4],-15);e=b+1
+  return g[2*a+max(0,a-30)+max(0,a-542)+max(0,a-7920):2*e+max(0,e-30)+max(0,e-542)+max(0,e-7920)],g
  if a>b and b>4950000:
   from zlib import decompress as Z
-  g=Z(A(R(O(t,0),9156,703548)))
-  return g[7*(5000000-a):7*(5000001-b)],0
- q,r=max(l,30)//30,(h-1)//30+1;o=333334+q;g=A(R(O(t,0),4*((o%3+r-q+2)//3),o//3*4))[o%3:o%3+r-q];P={}
- for m in set(g):
-  s=["0"]*30
-  for i,j in enumerate((1,7,11,13,17,19,23,29)):
-   if m>>i&1:s[j]="1"
-  P[m]="".join(s)
- v=S([l])[0];p=l-1;c=[]
- for i in(2,3,5,7,11,13,17,19,23,29):
-  if l<=i<h:c.append(b"%d\n"%v*(i-p));v+=1;p=i
- B=g.decode("latin1").translate(P);B=B[l-30*q:h-30*q]if l>29 else B[:h-30*q]
- G=[len(s)+1 for s in B.split("1")];G[0]+=max(l,30*q)-p-1
- for g in G[:-1]:c.append(b"%d\n"%v*g);v+=1
- c.append(b"%d\n"%v*G[-1])
- if a>b:c.reverse()
- return b"".join(c),c"""
+  g=Z(A(R(O(t,0),9156,703548))[2:-4],-15)
+  return g[7*(5000000-a):7*(5000001-b)],g
+ return 1
+b=int(y[y.rfind(b"\n",0,-1)+1:-1])if y[-1:]==b"\n"else int(y[y.rfind(b"\n")+1:])
+l,h=sorted((a,b));o=U(a,b)
+if o==1:exec(RUNR)
+elif o:o=o[0]
+else:exec(DN)"""
+RUNR=r"""exec(SB)
+q,r=max(l,30)//30,(h-1)//30+1;o=333334+q;g=A(R(O(t,0),4*((o%3+r-q+2)//3),o//3*4))[o%3:o%3+r-q];P={}
+for z in set(g):
+ s=["0"]*30
+ for i,j in enumerate((1,7,11,13,17,19,23,29)):
+  if z>>i&1:s[j]="1"
+ P[z]="".join(s)
+v=S([l])[0];p=l-1;c=[]
+for i in(2,3,5,7,11,13,17,19,23,29):
+ if l<=i<h:c.append(b"%d\n"%v*(i-p));v+=1;p=i
+B=g.decode("latin1").translate(P);B=B[l-30*q:h-30*q]if l>29 else B[:h-30*q]
+G=[len(s)+1 for s in B.split("1")];G[0]+=max(l,30*q)-p-1
+for g in G[:-1]:c.append(b"%d\n"%v*g);v+=1
+c.append(b"%d\n"%v*G[-1])
+if a>b:c.reverse()
+o=b"".join(c);K=c"""
 EXP=r"""from _json import make_scanner as M
 class K:object_hook=object_pairs_hook=parse_constant=None;parse_int=parse_float=int;strict=1
 u=y.translate(bytes.maketrans(b"\n",b","));s=M(K())(b"".join((b"[",memoryview(u)[:len(u)-y.endswith(b"\n")],b"]")).decode(),0)[0]
@@ -66,9 +77,11 @@ f=O(t,0);e=memoryview(A(R(f,1336,677592)))[:1002].cast("H");l=e[500]
 T=R(f,845,992264).decode().split(" ")
 if l>=len(T):T+=list(map(str,range(len(T),l+1)))
 h=list(map(T.__getitem__,e));z=[None]*1001;z[::2]=h;z[1::2]=h[:500];z[2]="0"
-try:q=[z[n]for n in s];o=J(q)
+def Q(z,s):return[z[n]for n in s]
+try:o=J(Q(z,s))
 except IndexError:exec(DN)"""
-POOL=r"""def F():
+POOL=r"""exec(SB)
+def F():
  Y=bytearray
  if len(y)%8:return
  k=len(y)//8;ks=list(set(y[:8184].split()))
@@ -109,13 +122,13 @@ POOL=r"""def F():
    ou[6::7]=b"\n"*k
    return bytes(ou)
 o=F()
-if o is None:
- from _json import make_scanner as M
- class K:object_hook=object_pairs_hook=parse_constant=None;parse_int=parse_float=int;strict=1
- u=y.translate(bytes.maketrans(b"\n",b","));s=M(K())(b"".join((b"[",memoryview(u)[:len(u)-y.endswith(b"\n")],b"]")).decode(),0)[0]
- u=list(set(s))
- if len(u)<1024:c=dict(zip(u,map(str,S(u))));q=list(map(c.__getitem__,s));o=J(q)
- else:exec(DN)"""
+if o is None:exec(POOLF)"""
+POOLF=r"""from _json import make_scanner as M
+class K:object_hook=object_pairs_hook=parse_constant=None;parse_int=parse_float=int;strict=1
+u=y.translate(bytes.maketrans(b"\n",b","));s=M(K())(b"".join((b"[",memoryview(u)[:len(u)-y.endswith(b"\n")],b"]")).decode(),0)[0]
+u=list(set(s))
+if len(u)<1024:c=dict(zip(u,map(str,S(u))));q=list(map(c.__getitem__,s));o=J(q)
+else:exec(DN)"""
 DN=r"""def D(s):
  r=A(R(O(t,0),677592,0));l=bytearray(666668);l[0::4]=r[:166667];l[1::4]=r[166667:333334]
  l[2::4]=b"\0"*27389+b"\1"*30696+b"\2"*31897+b"\3"*32723+b"\4"*33312+b"\5"*10650
@@ -127,22 +140,13 @@ if s is None:
  u=y.translate(bytes.maketrans(b"\n",b","));s=M(K())(b"".join((b"[",memoryview(u)[:len(u)-y.endswith(b"\n")],b"]")).decode(),0)[0]
 u=tuple(D(s));o=b"%d\n"*len(s)%u"""
 d=E.get("MAKEFUN_INPUT_DIR","/input");m=L(d)[0];y=R(O(d+"/"+m,0),1<<22,0);t=__file__[:-7]+"data.txt";o=s=None
-if len(y)>8192 and y[-1:]==b"\n":
- a=int(y[:y.find(b"\n")]);b=int(y[y.rfind(b"\n",0,-1)+1:-1])
- if abs(b-a)>4094:
-  l,h=sorted((a,b));x=l;z=0
-  while x<=h:w=len(str(x));e=min(h,10**w-1);z+=(e-x+1)*(w+1);x=e+1
-  if z==len(y):
-   exec(SB);exec(RUN);o=U(a,b)
-   if o:o,z=o
-if o is None:
- if len(y)<=8192:
-  s=list(map(int,y.split()))
-  if max(s)<30:o=J(map(str,[b"\0\0\0\x01\x02\x02\x03\x03\x04\x04\x04\x04\x05\x05\x06\x06\x06\x06\x07\x07\x08\x08\x08\x08\x09\x09\x09\x09\x09\x09"[n]for n in s]))
-  else:exec(SB);o=J(map(str,S(s)))
+if len(y)<=8192:exec(SM)
+else:
+ p=y.find(b"\n");a=int(y[:p]);c=int(y[p+1:y.find(b"\n",p+1)])
+ if(a==0 and c==1)or(a==5000000 and c==4999999):exec(RUNV)
  else:
   h=y[:1024].split()
   if max(map(len,h))<=4:exec(EXP)
-  elif len(set(h))<=64:exec(SB);exec(POOL)
+  elif len(set(h))<=64:exec(POOL)
   else:exec(DN)
 W(O(E.get("MAKEFUN_OUTPUT_DIR","/output")+"/"+m[:-3]+".out",577),o);X(0)
